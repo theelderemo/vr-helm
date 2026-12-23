@@ -1,5 +1,7 @@
 # VR Helm
 
+![VR Helm](assets\vrhelm.png)
+
 Play VR video in a Meta Quest headset while controlling everything from a PC.
 
 The headset only displays. Choosing the video, playback, position, zoom, picture and passthrough are all done with the mouse and keyboard on the computer, in a control panel that shows a live preview of what the wearer sees.
