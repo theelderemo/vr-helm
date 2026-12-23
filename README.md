@@ -1,6 +1,7 @@
 # VR Helm
 
-![VR Helm](assets\vrhelm.png)
+
+<img width="3840" height="1824" alt="vrhelm" src="https://github.com/user-attachments/assets/c86cc693-5efb-4f41-89f1-6e888d2a9a02" />
 
 Play VR video in a Meta Quest headset while controlling everything from a PC.
 
