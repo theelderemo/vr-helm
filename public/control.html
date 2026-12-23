@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<!--
+  VR Helm
+  Copyright (C) 2026 Christopher Dickinson
+  SPDX-License-Identifier: GPL-3.0-or-later
+
+  This file is part of VR Helm. VR Helm is free software: you can redistribute it
+  and/or modify it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or (at your option)
+  any later version. It is distributed in the hope that it will be useful, but
+  WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+  FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more
+  details. You should have received a copy of the licence along with VR Helm (the
+  LICENSE file); if not, see <https://www.gnu.org/licenses/>.
+-->
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Christopher Dickinson">
+<link rel="icon" href="data:,">
+<title>VR Helm</title>
+<script type="importmap">{ "imports": { "three": "/vendor/three/three.module.js" } }</script>
+<link rel="stylesheet" href="/control.css">
+</head>
+<body>
+<header>
+  <div class="brand">VR&nbsp;HELM</div>
+  <div id="headset" class="pill off" title="Headset status"><span class="dot"></span><span id="headsetText">No headset connected</span></div>
+  <div class="spacer"></div>
+  <button id="urlBtn" class="ghost" title="Address to open in the headset browser — click to copy"></button>
+</header>
+
+<main>
+  <aside id="library">
+    <div class="side-head">
+      <input id="search" type="search" placeholder="Search videos" autocomplete="off" spellcheck="false">
+      <button id="openLink" class="icon" title="Open a link, a magnet or a Real-Debrid file (or press Ctrl+V anywhere)">🔗</button>
+      <button id="rescan" class="icon" title="Rescan folders">↻</button>
+      <button id="addFolder" class="icon" title="Add a video folder">＋</button>
+    </div>
+    <div id="libList" class="scroll"></div>
+  </aside>
+
+  <section id="stage">
+    <div id="previewWrap">
+      <canvas id="preview"></canvas>
+      <div class="hud top">
+        <span id="fmtChip" class="chip"></span>
+        <button id="followBtn" class="chip btn" title="Preview looks where the headset looks">Headset view</button>
+        <button id="gridBtn" class="chip btn" title="Show the orientation grid in the headset (G)">Grid</button>
+      </div>
+      <div id="previewNote" class="hud center"></div>
+      <div class="hud bottom">Drag: turn the video · Wheel: zoom · Right-drag: move · Shift-drag: roll · Double-click: centre on gaze</div>
+    </div>
+
+    <div id="transport">
+      <div class="seekrow">
+        <span id="tCur" class="time">0:00</span>
+        <div id="seekWrap">
+          <div id="buffered"></div>
+          <div id="abRange"></div>
+          <input id="seek" type="range" min="0" max="1" step="0.01" value="0" aria-label="Seek">
+        </div>
+        <span id="tDur" class="time">0:00</span>
+      </div>
+      <div class="btnrow">
+        <button id="prevBtn" class="icon" title="Previous in folder">⏮</button>
+        <button id="back30" class="icon txt" title="Back 30 s (Shift+←)">−30</button>
+        <button id="back5" class="icon txt" title="Back 5 s (←)">−5</button>
+        <button id="playBtn" class="primary" title="Play / pause (Space)">▶</button>
+        <button id="fwd5" class="icon txt" title="Forward 5 s (→)">+5</button>
+        <button id="fwd30" class="icon txt" title="Forward 30 s (Shift+→)">+30</button>
+        <button id="nextBtn" class="icon" title="Next in folder">⏭</button>
+        <span class="sep"></span>
+        <label class="inline" title="Playback speed ([ and ])">Speed
+          <select id="rate">
+            <option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="0.75">0.75×</option>
+            <option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option>
+          </select>
+        </label>
+        <button id="loopBtn" class="toggle" title="Loop the whole video (L)">Loop</button>
+        <span class="sep"></span>
+        <button id="abA" class="icon txt" title="Set loop start here">A</button>
+        <button id="abB" class="icon txt" title="Set loop end here">B</button>
+        <button id="abBtn" class="toggle" title="A-B loop on / off">A‑B</button>
+        <span class="grow"></span>
+        <button id="muteBtn" class="icon" title="Mute headset audio (M)">🔊</button>
+        <input id="volume" type="range" min="0" max="1" step="0.01" value="1" aria-label="Headset volume">
+      </div>
+      <div id="nowPlaying"></div>
+    </div>
+  </section>
+
+  <aside id="panels" class="scroll"></aside>
+</main>
+
+<footer id="about">
+  <span>VR Helm <span id="aboutVersion"></span> · © 2026 Christopher Dickinson</span>
+  <span class="grow"></span>
+  <span>Free software under the GNU General Public License, version 3 or later, with no warranty · <a href="/license" target="_blank" rel="noopener">Licence</a></span>
+</footer>
+
+<div id="modal" hidden>
+  <div class="dialog">
+    <h2>Add a video folder</h2>
+    <div class="pathrow">
+      <button id="fsUp" class="icon" title="Up one level">↑</button>
+      <input id="fsPath" type="text" spellcheck="false" autocomplete="off">
+      <button id="fsGo">Go</button>
+    </div>
+    <div id="fsDrives"></div>
+    <div id="fsList" class="scroll"></div>
+    <div class="dialog-foot">
+      <span id="fsInfo"></span>
+      <span class="grow"></span>
+      <button id="fsCancel">Cancel</button>
+      <button id="fsAdd" class="primary">Add this folder</button>
+    </div>
+  </div>
+</div>
+
+<div id="linkModal" hidden>
+  <div class="dialog">
+    <h2>Open a link</h2>
+    <div class="pathrow">
+      <input id="linkUrl" type="text" spellcheck="false" autocomplete="off" placeholder="Paste a video link, a file-host link or a magnet">
+      <button id="linkGo" class="primary">Open</button>
+      <button id="linkCancel" hidden>Cancel</button>
+    </div>
+    <div id="linkStatus" class="hint"></div>
+    <div class="rd">
+      <div class="rd-head">
+        <b>Real-Debrid</b>
+        <span id="rdState" class="hint"></span>
+        <span class="grow"></span>
+        <button id="rdChange" hidden>Change key</button>
+        <button id="rdRemove" hidden>Disconnect</button>
+      </div>
+      <div id="rdKeyRow" class="pathrow">
+        <input id="rdKey" type="password" spellcheck="false" autocomplete="off" placeholder="Real-Debrid API key">
+        <button id="rdSave">Connect</button>
+      </div>
+      <div id="rdHelp" class="hint">Copy the key from <a href="https://real-debrid.com/apitoken" target="_blank" rel="noopener noreferrer">real-debrid.com/apitoken</a>. It stays on this computer and is only ever sent to Real-Debrid.</div>
+      <div id="rdTorrentsHead" class="hint" hidden>Your Real-Debrid torrents — click one to play it</div>
+      <div id="rdTorrents" class="scroll" hidden></div>
+    </div>
+    <div class="dialog-foot">
+      <span class="hint">Tip: copy a link, then press Ctrl+V anywhere in this window.</span>
+      <span class="grow"></span>
+      <button id="linkClose">Close</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" hidden></div>
+<video id="pvVideo" playsinline muted preload="auto"></video>
+<script type="module" src="/control.js"></script>
+</body>
+</html>

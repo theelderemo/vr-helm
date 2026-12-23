@@ -1,0 +1,23 @@
+{
+  "name": "vr-helm",
+  "version": "1.0.0",
+  "description": "Play VR video from a PC in a Meta Quest headset, with every control on the PC. The headset is a passive WebXR viewer.",
+  "author": "Christopher Dickinson",
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "main": "server.js",
+  "bin": {
+    "vr-helm": "server.js"
+  },
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "private": true,
+  "dependencies": {
+    "selfsigned": "^5.5.0",
+    "ws": "^8.23.4"
+  }
+}

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<!--
+  VR Helm
+  Copyright (C) 2026 Christopher Dickinson
+  SPDX-License-Identifier: GPL-3.0-or-later
+
+  This file is part of VR Helm. VR Helm is free software: you can redistribute it
+  and/or modify it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or (at your option)
+  any later version. It is distributed in the hope that it will be useful, but
+  WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+  FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more
+  details. You should have received a copy of the licence along with VR Helm (the
+  LICENSE file); if not, see <https://www.gnu.org/licenses/>.
+-->
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Christopher Dickinson">
+<link rel="icon" href="data:,">
+<title>VR Helm viewer</title>
+<script type="importmap">{ "imports": { "three": "/vendor/three/three.module.js" } }</script>
+<style>
+  /* Same palette as the control panel (control.css). */
+  :root { color-scheme: dark; --primary: #fbe2a7; --primary-fg: #12242e; --primary-hover: #fdecc6; --base: #12242e; --base-fg: #f3e3ea; --muted: #24272b; --muted-fg: #e4a2b1; --subtle: #b68694; --border: #324859; --ring: #50afb6; --danger: #f2706f; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--base); color: var(--base-fg); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 28px 20px; text-align: center; }
+  h1 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--primary); }
+  #monitor { width: min(880px, 100%); aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; border: 1px solid var(--border);
+    background: repeating-conic-gradient(#14262f 0% 25%, #192d37 0% 50%) 50% / 28px 28px; }
+  #canvas { width: 100%; height: 100%; display: block; }
+  #enter { appearance: none; border: 0; border-radius: 999px; padding: 20px 64px; font: inherit; font-size: 24px; font-weight: 700; line-height: 1; color: var(--primary-fg); background: var(--primary); cursor: pointer; }
+  #enter:disabled { background: var(--muted); color: var(--subtle); cursor: default; }
+  #enter:not(:disabled):hover { background: var(--primary-hover); }
+  #enter:focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }
+  #status { margin: 0; display: grid; gap: 6px; font-size: 15px; color: var(--muted-fg); }
+  #status b { color: var(--base-fg); font-weight: 600; }
+  .ok { color: var(--ring); } .warn { color: var(--primary); } .bad { color: var(--danger); }
+  #help { max-width: 640px; font-size: 14px; color: var(--subtle); }
+  #help b, #help code { color: var(--base-fg); }
+  #legal { margin: 0; font-size: 12px; color: var(--subtle); }
+  #legal a { color: var(--ring); }
+  video { position: absolute; width: 2px; height: 2px; opacity: 0; pointer-events: none; left: 0; top: 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>VR Helm · headset viewer</h1>
+  <div id="monitor"><canvas id="canvas"></canvas></div>
+  <button id="enter" disabled>Enter VR</button>
+  <p id="status">
+    <span id="link" class="warn">Connecting to the PC…</span>
+    <span id="now"></span>
+    <span id="xr"></span>
+  </p>
+  <p id="help">Press <b>Enter VR</b> once. Everything else — picking the video, playback, position, zoom, picture and passthrough — is done on the PC.</p>
+  <p id="legal">VR Helm · © 2026 Christopher Dickinson · free software under the <a href="/license">GNU General Public License, version 3 or later</a>, with no warranty</p>
+</main>
+<video id="video" playsinline preload="auto"></video>
+<script type="module" src="/vr.js"></script>
+</body>
+</html>

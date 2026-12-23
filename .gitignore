@@ -1,0 +1,29 @@
+# Dependencies. Installed by start.bat / start.sh on first run, or with `npm install`.
+node_modules/
+
+# Runtime data: settings, presets, per-video memory, the generated HTTPS certificate with
+# its private key, and the Real-Debrid API key. Never commit this folder.
+data/
+
+# Local test media
+TestVideos/
+
+# Environment files (REALDEBRID_API_TOKEN may live in one)
+.env
+.env.*
+!.env.example
+
+# Logs and temporary files
+*.log
+npm-debug.log*
+*.tmp
+
+# Tools and editors
+.claude/
+.vscode/
+.idea/
+
+# Operating system
+.DS_Store
+Thumbs.db
+desktop.ini
